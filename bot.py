@@ -15,8 +15,6 @@ from telegram.ext import ApplicationBuilder, ContextTypes, MessageHandler, filte
 
 load_dotenv()
 
-
-
 # ==============================================================================
 # 1. KONFIGURASI API KEYS & TOKENS
 # ==============================================================================
@@ -42,16 +40,16 @@ FREE_OPENROUTER_MODELS = [
 # ==============================================================================
 authorized_user_env = os.getenv("GOOGLE_AUTHORIZED_USER")
     
-    if authorized_user_env:
-        creds_dict = json.loads(authorized_user_env)
-        gc, authorized_user = gspread.oauth_from_dict(creds_dict)
-    else:
-        # Fallback untuk jalan di laptop lokal
-        gc = gspread.oauth(
-            credentials_filename="client_secret.json",
-            authorized_user_filename="authorized_user.json"
-        )
-)
+if authorized_user_env:
+    creds_dict = json.loads(authorized_user_env)
+    gc, authorized_user = gspread.oauth_from_dict(creds_dict)
+else:
+    # Fallback untuk jalan di laptop lokal
+    gc = gspread.oauth(
+        credentials_filename="client_secret.json",
+        authorized_user_filename="authorized_user.json"
+    )
+
 sh = gc.open("OMAD_Tracker")
 worksheet_omad = sh.worksheet("IN")             # Sheet 1: Log Makanan OMAD
 worksheet_workout = sh.worksheet("OUT")  # Sheet 2: Log Olahraga / Workout
@@ -199,7 +197,7 @@ api = FastAPI(lifespan=lifespan)
 
 @api.get("/")
 def health_check():
-    return {"status": "ok", "service": "omad-workout-webhook"}
+    return {"status": "running"}
 
 
 # ==============================================================================
