@@ -5,6 +5,7 @@ import time
 from datetime import datetime
 from contextlib import asynccontextmanager
 from dotenv import load_dotenv
+from pathlib import Path
 
 import gspread
 from openai import OpenAI
@@ -38,16 +39,25 @@ FREE_OPENROUTER_MODELS = [
 # ==============================================================================
 # 2. INISIALISASI GOOGLE SHEETS (OAuth)
 # ==============================================================================
+BASE_DIR = Path(__file__).resolve().parent
+
+client_secret_env = os.getenv("GOOGLE_CLIENT_SECRET")
 authorized_user_env = os.getenv("GOOGLE_AUTHORIZED_USER")
-    
-if authorized_user_env:
-    creds_dict = json.loads(authorized_user_env)
-    gc, authorized_user = gspread.oauth_from_dict(creds_dict)
+
+if client_secret_env:
+    client_cfg = json.loads(client_secret_env)
+    if "installed" not in client_cfg and "web" not in client_cfg:
+        client_cfg = {"installed": client_cfg}
+
+    auth_user_cfg = json.loads(authorized_user_env) if authorized_user_env else None
+    gc, authorized_user = gspread.oauth_from_dict(
+        client_cfg,
+        authorized_user_info=auth_user_cfg,
+    )
 else:
-    # Fallback untuk jalan di laptop lokal
     gc = gspread.oauth(
-        credentials_filename="client_secret.json",
-        authorized_user_filename="authorized_user.json"
+        credentials_filename=str(BASE_DIR / "client_secret.json"),
+        authorized_user_filename=str(BASE_DIR / "authorized_user.json"),
     )
 
 sh = gc.open("OMAD_Tracker")
